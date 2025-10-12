@@ -13,21 +13,15 @@ import path from 'path';
 /**
  * Configure marked with syntax highlighting
  */
-marked.setOptions({
-    highlight: function(code, lang) {
-        if (lang && hljs.getLanguage(lang)) {
-            try {
-                return hljs.highlight(code, { language: lang }).value;
-            } catch (err) {
-                // Fall back to no highlighting
-            }
-        }
-        return hljs.highlightAuto(code).value;
-    },
-    langPrefix: 'hljs language-',
-    breaks: true,
-    gfm: true
-});
+const renderer = new marked.Renderer();
+
+renderer.code = (code, language) => {
+  const validLang = hljs.getLanguage(language ?? "") ? language : "plaintext";
+  const highlighted = hljs.highlight(code, { language: validLang }).value;
+  return `<pre><code class="hljs ${validLang}">${highlighted}</code></pre>`;
+};
+
+marked.use({ renderer });
 
 /**
  * Convert markdown content to HTML with styling
